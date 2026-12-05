@@ -6,7 +6,6 @@ from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Em produção, defina DJANGO_SECRET_KEY e DJANGO_DEBUG=0 no ambiente.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "chave-apenas-para-desenvolvimento-local")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
@@ -18,7 +17,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "receitas",  # app principal
+    "receitas",
 ]
 
 MIDDLEWARE = [
@@ -72,11 +71,12 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Autenticação
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 
-# Faz o nível "error" usar a classe "alert-danger" do Bootstrap
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}

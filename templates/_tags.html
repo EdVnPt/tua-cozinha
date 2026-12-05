@@ -1,0 +1,5 @@
+<div class="d-flex flex-wrap gap-1 mb-2">
+    {% for c in receita.categorias.all %}
+        <span class="badge badge-categoria badge-{{ c.slug }}">{{ c.nome }}</span>
+    {% endfor %}
+</div>

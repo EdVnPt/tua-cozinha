@@ -8,28 +8,32 @@
     <a href="{% url 'receita_criar' %}" class="btn btn-principal">+ Nova Receita</a>
 </header>
 
-<!-- Busca e filtro em tempo real com HTMX (funciona também sem JavaScript) -->
-<form class="row g-2 mb-4" action="{% url 'home' %}" method="get"
+<form class="d-flex flex-wrap gap-2 mb-4" action="{% url 'home' %}" method="get"
       hx-get="{% url 'home' %}"
       hx-target="#lista-receitas"
-      hx-trigger="input delay:300ms from:#busca, change from:#categoria, submit"
+      hx-trigger="change from:#categoria, submit"
       hx-sync="this:replace"
       hx-push-url="true"
       hx-indicator="#carregando">
-    <div class="col-12 col-md-7">
-        <input type="search" id="busca" name="q" value="{{ busca }}" class="form-control"
-               placeholder="Buscar por título ou ingrediente" aria-label="Buscar">
-    </div>
-    <div class="col-8 col-md-3">
-        <select id="categoria" name="categoria" class="form-select" aria-label="Categoria">
-            <option value="">Todas as categorias</option>
-            {% for valor, nome in categorias %}
-                <option value="{{ valor }}" {% if valor == categoria %}selected{% endif %}>{{ nome }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-4 col-md-2">
-        <button type="submit" class="btn btn-outline-secondary w-100">Buscar</button>
+    <select id="categoria" name="categoria" class="form-select filtro-categoria" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        {% for c in categorias %}
+            <option value="{{ c.slug }}" {% if c.slug == categoria %}selected{% endif %}>{{ c.nome }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse"
+            data-bs-target="#painel-busca" aria-controls="painel-busca"
+            aria-expanded="{% if busca %}true{% else %}false{% endif %}" aria-label="Abrir ou fechar a busca">
+        🔍
+    </button>
+
+    <div id="painel-busca" class="collapse painel-busca {% if busca %}show{% endif %}">
+        <div class="input-group">
+            <input type="search" id="busca" name="q" value="{{ busca }}" data-aplicada="{{ busca }}"
+                   class="form-control" placeholder="Título ou ingrediente" aria-label="Buscar">
+            <button type="submit" class="btn btn-principal">Buscar</button>
+        </div>
     </div>
 </form>
 

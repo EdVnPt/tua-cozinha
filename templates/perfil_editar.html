@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Editar perfil{% endblock %}
+
+{% block content %}
+<h1 class="titulo-pagina mb-4">Editar perfil</h1>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="card form-card h-100">
+            <div class="card-body">
+                <h2 class="h4 mb-3">Meus dados</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "_campos.html" with form=perfil_form %}
+                    <button type="submit" name="acao" value="dados" class="btn btn-principal">Salvar dados</button>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="card form-card h-100">
+            <div class="card-body">
+                <h2 class="h4 mb-3">Alterar senha</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "_campos.html" with form=senha_form %}
+                    <button type="submit" name="acao" value="senha" class="btn btn-principal">Alterar senha</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<a href="{% url 'perfil_publico' user.username %}" class="btn btn-outline-secondary mt-4">Voltar ao perfil</a>
+{% endblock %}

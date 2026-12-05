@@ -6,7 +6,7 @@
 <div class="card form-card mx-auto detalhe">
     <div class="card-body">
         <h1 class="h3 mb-4">{% if editando %}Editar receita{% else %}Nova receita{% endif %}</h1>
-        <form method="post" novalidate>
+        <form method="post" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
             {% include "_campos.html" %}
             <div class="d-flex flex-wrap gap-2 acoes">

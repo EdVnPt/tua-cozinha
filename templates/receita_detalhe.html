@@ -4,14 +4,14 @@
 
 {% block content %}
 <article class="card form-card mx-auto detalhe">
-    {% if receita.imagem_url %}
-        <img src="{{ receita.imagem_url }}" class="card-img-top detalhe-imagem" alt="{{ receita.titulo }}">
+    {% if receita.imagem %}
+        <img src="{{ receita.imagem.url }}" class="card-img-top detalhe-imagem" alt="{{ receita.titulo }}">
     {% endif %}
     <div class="card-body">
-        <span class="badge badge-categoria mb-2">{{ receita.get_categoria_display }}</span>
+        {% include "_tags.html" %}
         <h1 class="titulo-pagina">{{ receita.titulo }}</h1>
         <p class="text-muted">
-            ⏱️ {{ receita.tempo_preparo }} min · por {{ receita.autor.username }}
+            ⏱️ {{ receita.tempo_preparo }} min · por <a href="{% url 'perfil_publico' receita.autor.username %}">{{ receita.autor.username }}</a>
             · {{ receita.data_criacao|date:"d/m/Y" }}
         </p>
 

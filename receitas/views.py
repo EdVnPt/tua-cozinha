@@ -4,15 +4,13 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.cache import patch_vary_headers
 from django.views.decorators.http import require_POST
 
 from .forms import CadastroForm, LoginForm, PerfilForm, ReceitaForm, SenhaForm
-from .models import Receita, normalizar
-
-
-# ---------- Autenticação ----------
+from .models import Categoria, Receita, normalizar
 
 class EntrarView(LoginView):
     template_name = "login.html"
@@ -36,7 +34,7 @@ def cadastro(request):
     form = CadastroForm(request.POST or None)
     if request.method == "POST":
         if form.is_valid():
-            usuario = form.save()  # a senha é salva com hash
+            usuario = form.save()
             login(request, usuario)
             messages.success(request, "Conta criada com sucesso!")
             return redirect("home")
@@ -51,25 +49,22 @@ def sair(request):
     return redirect("home")
 
 
-# ---------- Catálogo ----------
-
 def home(request):
     busca = request.GET.get("q", "").strip()[:100]
     categoria = request.GET.get("categoria", "")
 
-    receitas = Receita.objects.select_related("autor")
+    receitas = Receita.objects.select_related("autor").prefetch_related("categorias")
     if busca:
         receitas = receitas.filter(texto_busca__contains=normalizar(busca))
-    if categoria in Receita.Categoria.values:
-        receitas = receitas.filter(categoria=categoria)
+    if categoria:
+        receitas = receitas.filter(categorias__slug=categoria)
 
     contexto = {
         "receitas": receitas,
         "busca": busca,
         "categoria": categoria,
-        "categorias": Receita.Categoria.choices,
+        "categorias": Categoria.objects.all(),
     }
-    # Requisições do HTMX recebem só o trecho da grade
     parcial = (
         request.headers.get("HX-Request") == "true"
         and request.headers.get("HX-History-Restore-Request") != "true"
@@ -79,8 +74,6 @@ def home(request):
     return resposta
 
 
-# ---------- CRUD de receitas ----------
-
 def receita_detalhe(request, pk):
     receita = get_object_or_404(Receita.objects.select_related("autor"), pk=pk)
     return render(request, "receita_detalhe.html", {"receita": receita})
@@ -88,12 +81,13 @@ def receita_detalhe(request, pk):
 
 @login_required
 def receita_criar(request):
-    form = ReceitaForm(request.POST or None)
+    form = ReceitaForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
         if form.is_valid():
             receita = form.save(commit=False)
-            receita.autor = request.user  # o autor nunca vem do formulário
+            receita.autor = request.user
             receita.save()
+            form.save_m2m()
             messages.success(request, "Receita criada com sucesso!")
             return redirect(receita)
         messages.error(request, "Não foi possível salvar. Corrija os erros.")
@@ -111,7 +105,7 @@ def receita_editar(request, pk):
     if receita.autor_id != request.user.id:
         return _negar_acesso(request, receita)
 
-    form = ReceitaForm(request.POST or None, instance=receita)
+    form = ReceitaForm(request.POST or None, request.FILES or None, instance=receita)
     if request.method == "POST":
         if form.is_valid():
             form.save()
@@ -128,7 +122,6 @@ def receita_excluir(request, pk):
     if receita.autor_id != request.user.id:
         return _negar_acesso(request, receita)
 
-    # GET mostra a confirmação; somente POST exclui
     if request.method == "POST":
         receita.delete()
         messages.success(request, "Receita excluída com sucesso!")
@@ -136,12 +129,23 @@ def receita_excluir(request, pk):
     return render(request, "receita_confirmar_exclusao.html", {"receita": receita})
 
 
-# ---------- Perfil ----------
+@login_required
+def meu_perfil(request):
+    return redirect("perfil_publico", username=request.user.username)
+
+
+def perfil_publico(request, username):
+    dono = get_object_or_404(User, username=username, is_active=True)
+    contexto = {"dono": dono, "receitas": dono.receitas.select_related("autor")}
+    return render(request, "perfil.html", contexto)
+
 
 @login_required
-def perfil(request):
+def perfil_editar(request, username):
+    if request.user.username != username:
+        raise PermissionDenied
+
     acao = request.POST.get("acao")
-    # Cópia separada: dados inválidos não "vazam" para o cabeçalho da página
     usuario = User.objects.get(pk=request.user.pk)
     perfil_form = PerfilForm(request.POST if acao == "dados" else None, instance=usuario)
     senha_form = SenhaForm(request.user, request.POST if acao == "senha" else None)
@@ -150,17 +154,13 @@ def perfil(request):
         if acao == "dados" and perfil_form.is_valid():
             perfil_form.save()
             messages.success(request, "Dados atualizados com sucesso!")
-            return redirect("perfil")
+            return redirect("perfil_publico", username=username)
         if acao == "senha" and senha_form.is_valid():
             senha_form.save()
-            update_session_auth_hash(request, senha_form.user)  # mantém o login
+            update_session_auth_hash(request, senha_form.user)
             messages.success(request, "Senha alterada com sucesso!")
-            return redirect("perfil")
+            return redirect("perfil_publico", username=username)
         messages.error(request, "Não foi possível salvar. Corrija os erros.")
 
-    contexto = {
-        "perfil_form": perfil_form,
-        "senha_form": senha_form,
-        "receitas": request.user.receitas.all(),
-    }
-    return render(request, "perfil.html", contexto)
+    contexto = {"perfil_form": perfil_form, "senha_form": senha_form}
+    return render(request, "perfil_editar.html", contexto)

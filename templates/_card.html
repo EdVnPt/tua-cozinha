@@ -1,16 +1,19 @@
 <article class="card card-receita h-100">
-    {% if receita.imagem_url %}
-        <img src="{{ receita.imagem_url }}" class="card-img-top card-imagem"
+    {% if receita.imagem %}
+        <img src="{{ receita.imagem.url }}" class="card-img-top card-imagem"
              alt="{{ receita.titulo }}" loading="lazy">
     {% else %}
         <div class="card-imagem sem-imagem" aria-hidden="true">🍽️</div>
     {% endif %}
     <div class="card-body d-flex flex-column">
-        <span class="badge badge-categoria align-self-start mb-2">{{ receita.get_categoria_display }}</span>
-        <h2 class="card-title h5">{{ receita.titulo }}</h2>
-        <p class="card-text text-muted small">
-            ⏱️ {{ receita.tempo_preparo }} min · por {{ receita.autor.username }}
+        {% include "_tags.html" %}
+        <h2 class="card-title h5">
+            <a href="{{ receita.get_absolute_url }}" class="stretched-link link-card">{{ receita.titulo }}</a>
+        </h2>
+        <p class="card-text text-muted small mt-auto">
+            ⏱️ {{ receita.tempo_preparo }} min · por
+            <a href="{% url 'perfil_publico' receita.autor.username %}"
+               class="position-relative z-2">{{ receita.autor.username }}</a>
         </p>
-        <a href="{{ receita.get_absolute_url }}" class="btn btn-outline-principal mt-auto">Ver receita</a>
     </div>
 </article>

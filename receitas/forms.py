@@ -4,10 +4,10 @@ import re
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import UploadedFile
 
 from .models import Receita
 
-# Qualquer tag HTML, ou esquemas usados em ataques XSS
 PADRAO_PERIGOSO = re.compile(r"<[/!?]?[a-z]|javascript\s*:|data\s*:\s*text/html", re.IGNORECASE)
 
 
@@ -29,7 +29,12 @@ class BootstrapMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
-            classe = "form-select" if isinstance(campo.widget, forms.Select) else "form-control"
+            if isinstance(campo.widget, forms.CheckboxSelectMultiple):
+                classe = "form-check-input me-1"
+            elif isinstance(campo.widget, forms.Select):
+                classe = "form-select"
+            else:
+                classe = "form-control"
             campo.widget.attrs["class"] = classe
 
     def full_clean(self):
@@ -43,15 +48,16 @@ class BootstrapMixin:
 class ReceitaForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = Receita
-        fields = ["titulo", "categoria", "tempo_preparo", "imagem_url", "ingredientes", "modo_preparo"]
+        fields = ["titulo", "categorias", "tempo_preparo", "imagem", "ingredientes", "modo_preparo"]
         widgets = {
+            "categorias": forms.CheckboxSelectMultiple(),
             "ingredientes": forms.Textarea(attrs={"rows": 6, "placeholder": "Um ingrediente por linha"}),
             "modo_preparo": forms.Textarea(attrs={"rows": 8}),
-            "imagem_url": forms.URLInput(attrs={"placeholder": "https://..."}),
+            "imagem": forms.ClearableFileInput(attrs={"accept": ".png,.jpg,.jpeg,.webp,.gif"}),
         }
         error_messages = {
             "titulo": {"required": "Informe o título da receita."},
-            "categoria": {"required": "Escolha uma categoria."},
+            "categorias": {"required": "Escolha pelo menos uma categoria."},
             "tempo_preparo": {"required": "Informe o tempo de preparo."},
             "ingredientes": {"required": "Liste os ingredientes."},
             "modo_preparo": {"required": "Descreva o modo de preparo."},
@@ -74,11 +80,11 @@ class ReceitaForm(BootstrapMixin, forms.ModelForm):
             raise forms.ValidationError("O tempo máximo é de 10080 minutos (7 dias).")
         return tempo
 
-    def clean_imagem_url(self):
-        url = (self.cleaned_data.get("imagem_url") or "").strip()
-        if url and not url.lower().startswith(("http://", "https://")):
-            raise forms.ValidationError("A imagem deve começar com http:// ou https://.")
-        return url
+    def clean_imagem(self):
+        imagem = self.cleaned_data.get("imagem")
+        if isinstance(imagem, UploadedFile) and imagem.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("A imagem deve ter no máximo 5 MB.")
+        return imagem
 
 
 class DadosPessoaisMixin:
@@ -107,6 +113,10 @@ class CadastroForm(BootstrapMixin, DadosPessoaisMixin, UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ["username", "first_name", "last_name", "email"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = ""
 
 
 class LoginForm(BootstrapMixin, AuthenticationForm):
