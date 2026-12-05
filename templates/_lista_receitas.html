@@ -1,0 +1,11 @@
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    {% for receita in receitas %}
+        <div class="col">
+            {% include "_card.html" %}
+        </div>
+    {% empty %}
+        <div class="col-12 w-100">
+            <div class="alert alert-light border text-center">Nenhuma receita encontrada.</div>
+        </div>
+    {% endfor %}
+</div>

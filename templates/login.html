@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block content %}
+<div class="card form-card mx-auto form-estreito">
+    <div class="card-body">
+        <h1 class="h3 mb-4">Entrar</h1>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "_campos.html" %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-principal w-100">Entrar</button>
+        </form>
+        <p class="text-center mt-3 mb-0">Não tem conta? <a href="{% url 'cadastro' %}">Cadastre-se</a></p>
+    </div>
+</div>
+{% endblock %}

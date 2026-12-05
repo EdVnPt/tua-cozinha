@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar receita{% else %}Nova receita{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card form-card mx-auto detalhe">
+    <div class="card-body">
+        <h1 class="h3 mb-4">{% if editando %}Editar receita{% else %}Nova receita{% endif %}</h1>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "_campos.html" %}
+            <div class="d-flex flex-wrap gap-2 acoes">
+                <button type="submit" class="btn btn-principal">Salvar</button>
+                {% if editando %}
+                    <a href="{% url 'receita_detalhe' receita_id %}" class="btn btn-outline-secondary">Cancelar</a>
+                {% else %}
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancelar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir receita{% endblock %}
+
+{% block content %}
+<div class="card form-card mx-auto form-estreito">
+    <div class="card-body text-center">
+        <h1 class="h4">Excluir "{{ receita.titulo }}"?</h1>
+        <p class="text-muted">Esta ação não pode ser desfeita.</p>
+        <form method="post" class="d-flex flex-wrap justify-content-center gap-2 acoes">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sim, excluir</button>
+            <a href="{{ receita.get_absolute_url }}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

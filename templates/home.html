@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo{% endblock %}
+
+{% block content %}
+<header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <h1 class="titulo-pagina mb-0">Receitas</h1>
+    <a href="{% url 'receita_criar' %}" class="btn btn-principal">+ Nova Receita</a>
+</header>
+
+<!-- Busca e filtro em tempo real com HTMX (funciona também sem JavaScript) -->
+<form class="row g-2 mb-4" action="{% url 'home' %}" method="get"
+      hx-get="{% url 'home' %}"
+      hx-target="#lista-receitas"
+      hx-trigger="input delay:300ms from:#busca, change from:#categoria, submit"
+      hx-sync="this:replace"
+      hx-push-url="true"
+      hx-indicator="#carregando">
+    <div class="col-12 col-md-7">
+        <input type="search" id="busca" name="q" value="{{ busca }}" class="form-control"
+               placeholder="Buscar por título ou ingrediente" aria-label="Buscar">
+    </div>
+    <div class="col-8 col-md-3">
+        <select id="categoria" name="categoria" class="form-select" aria-label="Categoria">
+            <option value="">Todas as categorias</option>
+            {% for valor, nome in categorias %}
+                <option value="{{ valor }}" {% if valor == categoria %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-4 col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100">Buscar</button>
+    </div>
+</form>
+
+<div id="carregando" class="htmx-indicator text-muted small mb-2">Buscando...</div>
+
+<div id="lista-receitas" aria-live="polite">
+    {% include "_lista_receitas.html" %}
+</div>
+{% endblock %}
