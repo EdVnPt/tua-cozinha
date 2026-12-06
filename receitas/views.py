@@ -1,4 +1,3 @@
-"""CONTROLLER: fluxo das requisições e regras de negócio."""
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required

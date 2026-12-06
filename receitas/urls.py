@@ -1,4 +1,3 @@
-"""CONTROLLER: mapeamento entre URLs e views."""
 from django.urls import path
 
 from . import views

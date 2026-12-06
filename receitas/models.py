@@ -1,4 +1,3 @@
-"""MODEL: estrutura dos dados persistidos no SQLite."""
 import unicodedata
 
 from django.conf import settings
